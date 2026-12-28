@@ -1,50 +1,213 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+// Add each track here once—all 3 platform links stay hidden behind the icons
+const tracks = [
+  {
+    title: "Song Title 1",
+    year: "2026",
+    apple: "https://music.apple.com/us/artist/krosshearted/1885232372",
+    spotify: "https://open.spotify.com/artist/6nMaa7xqT1YDA6oqA2Wep1?si=_UkrcDofRHabHd7ErF5yXg",
+    soundcloud: "https://soundcloud.com/krosshearted",
+  },
+  {
+    title: "Song Title 2",
+    year: "2026",
+    apple: "https://music.apple.com/us/artist/krosshearted/1885232372",
+    spotify: "https://open.spotify.com/artist/6nMaa7xqT1YDA6oqA2Wep1?si=_UkrcDofRHabHd7ErF5yXg",
+    soundcloud: "https://soundcloud.com/krosshearted",
+  },
+];
+
+// Optional: replace YOUR_CHANNEL_ID with your YouTube UC... channel ID for auto-fetched latest video
+const youtubeFeedUrl = "https://www.youtube.com/feeds/videos.xml?channel_id=YOUR_CHANNEL_ID";
+let latestVideo = {
+  title: "Latest video on @krosshearted",
+  url: "https://www.youtube.com/@krosshearted",
+};
+
+try {
+  const res = await fetch(youtubeFeedUrl);
+  if (res.ok) {
+    const xml = await res.text();
+    const titleMatch = xml.match(/<entry>[\s\S]*?<title>(.*?)<\/title>/);
+    const linkMatch = xml.match(/<entry>[\s\S]*?<link rel="alternate" href="(.*?)"\/>/);
+    if (titleMatch && linkMatch) {
+      latestVideo = { title: titleMatch[1], url: linkMatch[1] };
+    }
+  }
+} catch {}
 ---
 
 <!doctype html>
 <html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to build
-				a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your
-				<code>astro.config.mjs</code> file. You can customize your setup with
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like Tailwind,
-				React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>Edit this page in <code>src/pages/index.astro</code></li>
-				<li>Edit the site header items in <code>src/components/Header.astro</code></li>
-				<li>Add your name to the footer in <code>src/components/Footer.astro</code></li>
-				<li>Check out the included blog posts in <code>src/content/blog/</code></li>
-				<li>Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code></li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to <a href="https://docs.astro.build/"
-					>read the docs
-				</a> or <a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out <a
-					href="https://github.com/Charca/astro-blog-template"
-					>astro-blog-template
-				</a> by <a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
-		</main>
-		<Footer />
-	</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>krosshearted</title>
+    <style>
+      :root {
+        --bg: #0b0b0b;
+        --fg: #f3ead8;
+        --muted: #8b8579;
+        --border: rgba(243, 234, 216, 0.16);
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        min-height: 100vh;
+        padding: 2rem 1.5rem;
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      a { color: inherit; text-decoration: none; }
+      .notify-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid var(--border);
+        padding: 0.7rem 0.9rem;
+        margin-bottom: 3rem;
+        font-size: 0.8rem;
+        letter-spacing: 0.04em;
+      }
+      .notify-bar:hover { border-color: var(--fg); }
+      .badge { color: var(--fg); font-weight: 700; margin-right: 0.6rem; }
+      header { margin-bottom: 2.5rem; }
+      h1 { font-size: 1.25rem; font-weight: 500; letter-spacing: 0.12em; text-transform: lowercase; }
+      .sub { color: var(--muted); font-size: 0.8rem; margin-top: 0.4rem; }
+      .tracklist { border-top: 1px solid var(--border); }
+      .track-btn {
+        width: 100%;
+        background: none;
+        border: none;
+        border-bottom: 1px solid var(--border);
+        color: var(--fg);
+        font: inherit;
+        font-size: 0.95rem;
+        padding: 1rem 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        text-align: left;
+      }
+      .track-btn:hover { opacity: 0.7; }
+      .track-year { color: var(--muted); font-size: 0.8rem; }
+
+      /* Modal Pop-up */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.78);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+      }
+      .modal-backdrop.open { display: flex; }
+      .modal {
+        background: #121212;
+        border: 1px solid var(--border);
+        width: 100%;
+        max-width: 360px;
+        padding: 1.75rem 1.5rem;
+        text-align: center;
+        position: relative;
+      }
+      .close-btn {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.9rem;
+        background: none;
+        border: none;
+        color: var(--muted);
+        font-size: 1.2rem;
+        cursor: pointer;
+      }
+      .modal-title { font-size: 1rem; margin-bottom: 1.5rem; letter-spacing: 0.04em; }
+      .icon-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 1.75rem;
+      }
+      .icon-link img {
+        width: 42px;
+        height: 42px;
+        object-fit: contain;
+        transition: transform 0.15s ease, opacity 0.15s ease;
+      }
+      .icon-link:hover img { transform: scale(1.1); opacity: 0.85; }
+    </style>
+  </head>
+  <body>
+    <a class="notify-bar" href={latestVideo.url} target="_blank" rel="noopener noreferrer">
+      <span><span class="badge">NEW UPLOAD</span>{latestVideo.title}</span>
+      <span>↗</span>
+    </a>
+
+    <header>
+      <h1>krosshearted</h1>
+      <p class="sub">music &amp; visuals — click a track to listen</p>
+    </header>
+
+    <main class="tracklist">
+      {tracks.map((track) => (
+        <button
+          class="track-btn"
+          data-title={track.title}
+          data-apple={track.apple}
+          data-spotify={track.spotify}
+          data-soundcloud={track.soundcloud}
+        >
+          <span>{track.title}</span>
+          <span class="track-year">{track.year}</span>
+        </button>
+      ))}
+    </main>
+
+    <div class="modal-backdrop" id="songModal" aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="close-btn" id="closeModal" aria-label="Close">×</button>
+        <div class="modal-title" id="modalTitle"></div>
+        <div class="icon-row">
+          <a class="icon-link" id="linkApple" target="_blank" rel="noopener noreferrer" aria-label="Apple Music">
+            <img src="/apple-music.png" alt="Apple Music" />
+          </a>
+          <a class="icon-link" id="linkSpotify" target="_blank" rel="noopener noreferrer" aria-label="Spotify">
+            <img src="/spotify.png" alt="Spotify" />
+          </a>
+          <a class="icon-link" id="linkSoundcloud" target="_blank" rel="noopener noreferrer" aria-label="SoundCloud">
+            <img src="/soundcloud.png" alt="SoundCloud" />
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const modal = document.getElementById("songModal");
+      const closeBtn = document.getElementById("closeModal");
+      const titleEl = document.getElementById("modalTitle");
+      const appleEl = document.getElementById("linkApple");
+      const spotifyEl = document.getElementById("linkSpotify");
+      const soundcloudEl = document.getElementById("linkSoundcloud");
+
+      document.querySelectorAll(".track-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          titleEl.textContent = btn.dataset.title;
+          appleEl.href = btn.dataset.apple;
+          spotifyEl.href = btn.dataset.spotify;
+          soundcloudEl.href = btn.dataset.soundcloud;
+          modal.classList.add("open");
+        });
+      });
+
+      const closeModal = () => modal.classList.remove("open");
+      closeBtn.addEventListener("click", closeModal);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+      });
+    </script>
+  </body>
 </html>
