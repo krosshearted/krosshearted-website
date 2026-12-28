@@ -18,7 +18,7 @@ const tracks = [
 ];
 
 // Optional: replace YOUR_CHANNEL_ID with your YouTube UC... channel ID for auto-fetched latest video
-const youtubeFeedUrl = "https://www.youtube.com/feeds/videos.xml?channel_id=YOUR_CHANNEL_ID";
+const youtubeFeedUrl = "https://www.youtube.com/feeds/videos.xml?channel_id=UCwdOSv5X8MHh1PZZt6KSJ3Q";
 let latestVideo = {
   title: "Latest video on @krosshearted",
   url: "https://www.youtube.com/@krosshearted",
@@ -42,7 +42,7 @@ try {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>krosshearted</title>
+    <title><strong>krosshearted</strong></title>
     <style>
       :root {
     --bg: #000000;
@@ -176,12 +176,12 @@ try {
   </head>
   <body>
     <a class="notify-bar" href={latestVideo.url} target="_blank" rel="noopener noreferrer">
-      <span><span class="badge">NEW UPLOAD</span>{latestVideo.title}</span>
+      <span><span class="badge"><strong>NEW UPLOAD</strong></span>{latestVideo.title}</span>
       <span>↗</span>
     </a>
 
     <header>
-      <h1>krosshearted</h1>
+      <h1><strong>krosshearted</strong></h1>
       <p class="sub">music &amp; visuals — click a track to listen</p>
     </header>
 
